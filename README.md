@@ -70,3 +70,40 @@ Pengujian path parameter `kode` dengan kode mata kuliah yang tidak terdaftar (mi
 Endpoint baru `GET /halo/{nama}` berhasil mengembalikan pesan sapaan dinamis sesuai path parameter `nama` yang dimasukkan dengan status `200 OK`.
 
 ![Pengujian GET /halo/{nama}](bagian-2/bukti/4-get-halo.png)
+
+
+---
+
+## Tugas Mandiri Bagian 3 — Request dan Response Model
+
+### 1. Pengujian `POST /matkul` (`201 Created` dan `409 Conflict`)
+* Mengirim data mata kuliah baru dengan format valid berhasil disimpan dan mengembalikan status **201 Created**.
+* Mengirim ulang data dengan `kode` yang sudah ada ditolak oleh server dengan status **409 Conflict** (`"Kode mata kuliah sudah terdaftar"`).
+
+![POST /matkul 201 Created](bagian-3/bukti/1-post-201.png)
+![POST /matkul 409 Conflict](bagian-3/bukti/2-post-409.png)
+
+---
+
+### 2. Pengujian Empat Body Salah pada `POST /matkul` (Respons `422`)
+
+| No | Body JSON yang Dikirim | `loc` (Lokasi Error) | `msg` (Pesan Validasi) |
+| :-: | :--- | :--- | :--- |
+| 1 | `{"kode": "IF25-22014", "sks": 3}` | `["body", "nama"]` | `Field required` |
+| 2 | `{"kode": "22014", "nama": "Web", "sks": 3}` | `["body", "kode"]` | `String should match pattern '^IF\d{2}-\d{5}$'` |
+| 3 | `{"kode": "IF25-22014", "nama": "Web", "sks": "tiga"}` | `["body", "sks"]` | `Input should be a valid integer, unable to parse string as an integer` |
+| 4 | `{"kode": "IF25-22014", "nama": "Web", "sks": 9}` | `["body", "sks"]` | `Input should be less than or equal to 6` |
+
+![422 Nama Tidak Ada](bagian-3/bukti/3-422-nama-kosong.png)
+![422 Kode Tidak Berpola](bagian-3/bukti/4-422-kode-pola.png)
+![422 SKS Bukan Angka](bagian-3/bukti/5-422-sks-string.png)
+![422 SKS di Luar 1-6](bagian-3/bukti/6-422-sks-range.png)
+
+---
+
+### 3. Pengujian `PUT /matkul/{kode}` (`404 Not Found` dan `200 OK`)
+* Pemanggilan `PUT /matkul/IF25-99999` (kode tidak terdaftar) mengembalikan status **404 Not Found** (`"Mata kuliah tidak ditemukan"`).
+* Pemanggilan `PUT /matkul/IF25-22014` berhasil memperbarui data mata kuliah dan mengembalikan status **200 OK**.
+
+![PUT /matkul 404](bagian-3/bukti/7-put-404.png)
+![PUT /matkul 200](bagian-3/bukti/8-put-200.png)
