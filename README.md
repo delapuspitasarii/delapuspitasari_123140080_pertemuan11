@@ -111,50 +111,24 @@ Endpoint baru `GET /halo/{nama}` berhasil mengembalikan pesan sapaan dinamis ses
 
 ---
 
-## Tugas Mandiri Bagian 4 — Tugas Praktikum Pertemuan 11 (Full CRUD & Next.js)
+## Bagian 4 — Tugas Praktikum P11 (Full CRUD & Next.js)
 
-Pada bagian terakhir pertemuan ini, saya melengkapi API manajemen mata kuliah (`/matkul`) agar memenuhi kaidah REST secara utuh menggunakan list Python di memori, memasang pengaturan CORS, serta menghubungkannya dengan halaman KRS berbasis Next.js.
+### 1. Lima Endpoint REST CRUD (`/matkul`)
+Sudah dilengkapi lima endpoint untuk sumber daya `/matkul` menggunakan list Python di `bagian-4/backend/main.py`:
+- `GET /matkul` — ambil daftar mata kuliah (200)
+- `GET /matkul/{kode}` — ambil detail satu mata kuliah (200 / 404)
+- `POST /matkul` — tambah mata kuliah baru (201 / 409 / 422)
+- `PUT /matkul/{kode}` — ubah data mata kuliah (200 / 404)
+- `DELETE /matkul/{kode}` — hapus mata kuliah (204 / 404)
 
-### 1. Kelengkapan Lima Endpoint REST CRUD (`/matkul`)
-Saya telah melengkapi kelima endpoint utama pada sumber daya `/matkul` dengan penamaan URL menggunakan kata benda jamak serta kode status HTTP yang sesuai dengan kontrak API:
-
-| Metode & Path | Fungsi / Tindakan | Kode Status |
-| :--- | :--- | :--- |
-| `GET /matkul` | Menampilkan daftar mata kuliah (mendukung filter `sks` & `batas`) | `200 OK` |
-| `GET /matkul/{kode}` | Mengambil detail satu mata kuliah berdasarkan kode | `200 OK` / `404 Not Found` |
-| `POST /matkul` | Menambahkan data mata kuliah baru melalui request body | `201 Created` / `409 Conflict` / `422` |
-| `PUT /matkul/{kode}` | Memperbarui seluruh data mata kuliah yang sudah terdaftar | `200 OK` / `404 Not Found` |
-| `DELETE /matkul/{kode}` | Menghapus mata kuliah berdasarkan kode | `204 No Content` / `404 Not Found` |
-
-Pengujian seluruh endpoint dilakukan melalui Swagger UI (`/docs`), termasuk memastikan penghapusan data yang valid mengembalikan status `204 No Content` tanpa body respons, sedangkan kode yang tidak terdaftar mengembalikan `404 Not Found`:
+Berikut hasil pengujian `DELETE /matkul/{kode}` di `/docs` untuk kode yang ada (`204`) dan kode yang tidak ditemukan (`404`):
 
 ![DELETE 204 No Content](bagian-4/bukti/1-delete-204.png)
 ![DELETE 404 Not Found](bagian-4/bukti/2-delete-404.png)
 
----
-
-### 2. Integrasi Next.js (`http://localhost:3000`) & Pesan Validasi `422` per Kolom
-Agar frontend Next.js dapat berkomunikasi dengan backend FastAPI tanpa diblokir oleh kebijakan keamanan browser (*Same-Origin Policy*), saya menambahkan `CORSMiddleware` pada `main.py` dengan konfigurasi `allow_origins=["http://localhost:3000"]`.
-
-Pada sisi antarmuka (`bagian-4/frontend/app/page.tsx`), formulir **Tambah Mata Kuliah** menangani respons dari API dengan alur berikut:
-- Ketika pengguna mengirimkan input yang tidak sesuai aturan validasi Pydantic, backend mengembalikan status **`422 Unprocessable Content`** beserta array `detail`. Frontend kemudian memetakan setiap elemen `detail` berdasarkan nama field pada `loc` dan menampilkan pesan error-nya tepat di bawah kolom yang bermasalah (`kode`, `nama`, dan `sks`).
-- Ketika input valid, data berhasil disimpan dengan status **`201 Created`** dan daftar mata kuliah pada tabel langsung diperbarui secara otomatis.
+### 2. CORS dan Integrasi Form Next.js (`http://localhost:3000`)
+- `CORSMiddleware` sudah dipasang di `main.py` untuk mengizinkan origin `http://localhost:3000`.
+- Halaman KRS di `bagian-4/frontend/app/page.tsx` sudah tersambung ke API FastAPI. Jika input salah, pesan error dari `detail` respons `422` langsung tampil di bawah masing-masing kolom (`kode`, `nama`, `sks`).
 
 ![Validasi 422 di Dekat Kolom Next.js](bagian-4/bukti/3-nextjs-validasi-422.png)
 ![CRUD KRS Berhasil di Next.js](bagian-4/bukti/4-nextjs-crud-sukses.png)
-
----
-
-## Cara Menjalankan Proyek (Bagian 4)
-
-1. **Menjalankan Backend FastAPI (`http://localhost:8000`):**
-   ```powershell
-   cd bagian-4\backend
-   ..\..\bagian-1\starter\.venv\Scripts\python.exe -m uvicorn main:app --reload
-   ```
-
-2. **Menjalankan Frontend Next.js (`http://localhost:3000`):**
-   ```powershell
-   cd bagian-4\frontend
-   npm run dev
-   ```
